@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXUS PRO — Suivi de réparation</title>
+<meta name="description" content="Suivez l'avancement d'une réparation en ligne avec NEXUS PRO : un numéro de dossier, un statut clair, mis à jour par l'atelier." />
+<style>
+  :root{
+    --ink:#101a2e;--muted:#56637d;--accent:#4266f5;--cyan:#0ca9c9;--ok:#0e9a6f;--warn:#c47a00;--danger:#d33b4a;
+    --glass:rgba(255,255,255,.72);--stroke:rgba(255,255,255,.9);--shadow:0 24px 60px -26px rgba(29,53,112,.28);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);line-height:1.6;font-family:'Segoe UI',Inter,Arial,sans-serif;
+    background:linear-gradient(135deg,#f7f9ff,#eef4ff 50%,#eafaf8);min-height:100vh;overflow-x:hidden}
+  .orb{position:fixed;border-radius:50%;filter:blur(90px);z-index:-1}
+  .orb.a{width:480px;height:480px;background:rgba(66,102,245,.18);top:-160px;left:-100px}
+  .orb.b{width:420px;height:420px;background:rgba(12,169,201,.14);bottom:-140px;right:-100px}
+  .glass{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--stroke);box-shadow:var(--shadow)}
+  .wrap{width:min(1060px,92%);margin:0 auto}
+  header{margin:18px auto 0;border-radius:18px}
+  .nav{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px}
+  .brand img{width:36px;height:36px;border-radius:10px}
+  .grow{flex:1}
+  .nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav a:hover{color:var(--accent)}
+  main{padding:54px 0 70px}
+  .eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+  h1{font-size:clamp(32px,4.4vw,50px);line-height:1.08;letter-spacing:-1.4px;margin:12px 0 12px}
+  .lead{color:var(--muted);font-size:17px;max-width:700px;margin:0}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+  .case{border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:transform .15s ease}
+  .case:hover{transform:translateY(-3px)}
+  .case .num{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--accent);font-weight:700}
+  .case h2{font-size:20px;margin:0;line-height:1.2}
+  .case .client{font-size:14px;color:var(--muted)}
+  .case .amount{font-size:14px;font-weight:700}
+  .pill{display:inline-block;align-self:flex-start;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:800;background:#e8f7ee;color:var(--ok)}
+  .pill[data-tone="info"]{background:#e8efff;color:var(--accent)}
+  .pill[data-tone="warn"]{background:#fff3e0;color:var(--warn)}
+  .pill[data-tone="danger"]{background:#ffe9eb;color:var(--danger)}
+  .go{margin-top:auto;font-size:14px;font-weight:800;color:var(--accent)}
+  .note{margin-top:26px;font-size:13.5px;color:var(--muted)}
+  .card{max-width:560px;margin:0 auto;border-radius:22px;padding:30px}
+  .status{display:inline-block;padding:7px 15px;border-radius:100px;font-weight:800;font-size:13.5px;background:#e8efff;color:var(--accent)}
+  .status[data-tone="ok"]{background:#e8f7ee;color:var(--ok)}
+  .status[data-tone="warn"]{background:#fff3e0;color:var(--warn)}
+  .status[data-tone="danger"]{background:#ffe9eb;color:var(--danger)}
+  .numero{font-family:ui-monospace,Consolas,monospace;font-size:19px;background:#eef2ff;color:var(--accent);border-radius:10px;padding:6px 12px;display:inline-block;margin:12px 0}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:18px 0;font-size:14px}
+  dt{color:var(--muted)}dd{margin:0;font-weight:650}
+  .msg{font-size:13.5px;color:var(--muted)}
+  .maj{margin-top:10px;font-size:12px;color:var(--muted)}
+  .back{display:inline-block;margin-top:22px;color:var(--accent);font-weight:700;text-decoration:none;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
+  @media(max-width:800px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+
+<header class="glass">
+  <div class="wrap nav">
+    <a class="brand" href="https://mohlinkinpark1-prog.github.io/nexus-pro-releases/landing/">
+      <img src="../assets/logo-nexuspro.png" alt="" /> NEXUS PRO
+    </a>
+    <span class="grow"></span>
+    <a href="./">Exemples de suivi</a>
+    <a href="../">Vitrine</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Galerie : affichée quand aucun dossier n'est demandé -->
+  <section id="gallery" hidden>
+    <div class="eyebrow">Démonstration</div>
+    <h1>Suivez une réparation, comme le client.</h1>
+    <p class="lead">Choisissez un dossier d'exemple : chaque fiche affiche l'appareil et le statut en cours. Dans l'atelier, ce statut se met à jour automatiquement à chaque avancement.</p>
+    <div class="cards" id="cards"></div>
+    <p class="note">Ces trois dossiers sont des exemples de démonstration. Avec NEXUS PRO, le vrai ticket du client contient son propre QR code qui mène directement à sa fiche.</p>
+  </section>
+
+  <!-- Fiche détaillée : affichée quand un numéro est présent dans l'URL -->
+  <section id="detail" class="card glass" hidden>
+    <span class="brand" style="font-size:12px;letter-spacing:.12em;color:var(--accent)">NEXUS PRO · ATELIER &amp; CAISSE</span>
+    <h1 style="font-size:24px;margin:8px 0 4px">Suivi de votre réparation</h1>
+    <span class="status" id="status" data-tone="info">Inconnu</span>
+    <div class="numero" id="numero">—</div>
+    <dl>
+      <dt>Appareil</dt><dd id="appareil">—</dd>
+      <dt>Date de réception</dt><dd id="date_reception">—</dd>
+      <dt>Livraison prévue</dt><dd id="date_restitution">—</dd>
+    </dl>
+    <p class="msg" id="msg">Cette page montre l'avancement de l'appareil. Le client peut la consulter à tout moment.</p>
+    <div class="maj" id="maj" hidden></div>
+    <a class="back" href="./">← Tous les exemples</a>
+  </section>
+</main>
+
+<footer>NEXUS PRO · Suivi en ligne · Données de démonstration</footer>
+
+<script>
+(function () {
+  var STATUS = {
+    RECU:          { label: 'Appareil reçu',       tone: 'info' },
+    EN_DIAGNOSTIC: { label: 'En diagnostic',       tone: 'info' },
+    EN_REPARATION: { label: 'En réparation',       tone: 'info' },
+    ATTENTE_PIECE: { label: 'Pièce attendue',      tone: 'warn' },
+    REPARE:        { label: 'Prêt à récupérer',    tone: 'ok' },
+    LIVRE:         { label: 'Livré',               tone: 'ok' },
+    ANNULE:        { label: 'Dossier annulé',      tone: 'danger' }
+  };
+
+  var examples = [
+    { id: 'REP-2026-0001', statut: 'REPARE',        appareil: 'Apple iPhone 13 Pro' },
+    { id: 'REP-2026-0002', statut: 'EN_REPARATION', appareil: 'Samsung Galaxy S22 Ultra' },
+    { id: 'REP-2026-0003', statut: 'REPARE',        appareil: 'Xiaomi Redmi Note 12' }
+  ];
+
+  var params = new URLSearchParams(location.search);
+  var numero = null;
+  var m = location.pathname.match(/\/suivi\/([^/?#]+)/);
+  if (m) numero = decodeURIComponent(m[1]);
+  if (!numero) numero = params.get('d');
+  // Clé aléatoire du dossier : seul nom sous lequel les détails sont publiés.
+  var cle = params.get('k');
+  if (cle && !/^[a-f0-9]{24,64}$/.test(cle)) cle = null;
+  // Atelier : préfixe du dossier publié (chaque atelier a son propre dossier).
+  var atelier = params.get('a');
+  if (atelier && !/^[a-f0-9]{16}$/.test(atelier)) atelier = null;
+
+  var gallery = document.getElementById('gallery');
+  var detail = document.getElementById('detail');
+
+  function pill(status) {
+    var meta = STATUS[status] || {label: status, tone: 'info'};
+    return '<span class="pill" data-tone="' + meta.tone + '">' + meta.label + '</span>';
+  }
+
+  function showGallery() {
+    detail.hidden = true;
+    gallery.hidden = false;
+    var html = '';
+    for (var i = 0; i < examples.length; i++) {
+      var e = examples[i];
+      html += '<a class="case glass" href="./?d=' + encodeURIComponent(e.id) + '&s=' + e.statut + '">' +
+        '<span class="num">' + e.id + '</span>' +
+        '<h2>' + e.appareil + '</h2>' +
+        pill(e.statut) +
+        '<span class="go">Voir le suivi →</span>' +
+        '</a>';
+    }
+    document.getElementById('cards').innerHTML = html;
+  }
+
+  function setText(id, value) {
+    document.getElementById(id).textContent = (value === null || value === undefined || value === '') ? '—' : String(value);
+  }
+
+  function formatDate(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('fr-FR', {day:'2-digit', month:'long', year:'numeric'});
+  }
+
+  function formatDateTime(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? '' : d.toLocaleString('fr-FR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+
+  function showDetail(data) {
+    gallery.hidden = true;
+    detail.hidden = false;
+    var meta = STATUS[data.statut] || {label: data.statut || 'Statut inconnu', tone: 'info'};
+    var s = document.getElementById('status');
+    s.textContent = meta.label;
+    s.setAttribute('data-tone', meta.tone);
+    setText('numero', data.numero || numero);
+    setText('appareil', [data.marque, data.modele].filter(Boolean).join(' '));
+    setText('date_reception', formatDate(data.date_reception));
+    setText('date_restitution', formatDate(data.date_restitution));
+    document.getElementById('msg').textContent = 'Dossier ' + (data.numero || numero) + ' — le client consulte cette page à tout moment ; l’atelier met le statut à jour à chaque étape.';
+    var maj = document.getElementById('maj');
+    var label = formatDateTime(data.maj);
+    if (label) { maj.textContent = 'Dernière mise à jour : ' + label; maj.hidden = false; }
+  }
+
+  if (!numero) { showGallery(); return; }
+
+  var urlStatut = STATUS[params.get('s')] ? params.get('s') : null;
+  if (urlStatut) {
+    var sm = STATUS[urlStatut];
+    var sp = document.getElementById('status');
+    sp.textContent = sm.label;
+    sp.setAttribute('data-tone', sm.tone);
+    setText('numero', numero);
+  }
+
+  // Sans clé (ancien lien, exemple) : seul le statut porté par le lien s'affiche.
+  if (!cle) {
+    gallery.hidden = true;
+    detail.hidden = false;
+    setText('numero', numero);
+    if (!urlStatut) document.getElementById('status').textContent = 'Statut indisponible';
+    document.getElementById('msg').textContent = 'Statut transmis par l’atelier dans votre lien de suivi.';
+    return;
+  }
+
+  var base = new URL('./', location.href);
+  // Lien récent : <atelier>/<clé>.json ; ancien lien sans atelier : <clé>.json.
+  var jsonUrl = new URL((atelier ? atelier + '/' : '') + cle + '.json', base).toString();
+  fetch(jsonUrl + '?t=' + Date.now(), {cache: 'no-store'})
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (data) {
+      // Le fichier doit appartenir à l'atelier du lien.
+      if (atelier && data && data.atelier !== atelier) throw new Error('atelier');
+      showDetail(data);
+    })
+    .catch(function () {
+      gallery.hidden = true;
+      detail.hidden = false;
+      setText('numero', numero);
+      document.getElementById('status').textContent = urlStatut ? STATUS[urlStatut].label : 'Introuvable';
+      document.getElementById('msg').textContent = 'Les détails de ce dossier ne sont pas encore publiés. Contactez l’atelier.';
+    });
+})();
+</script>
+</body>
+</html>
